@@ -1,0 +1,51 @@
+### full.spthy
+summary of summaries:
+
+analyzed: full.spthy
+
+  processing time: 4.50s
+  
+  executable (exists-trace): verified (10 steps)
+  secrecy_device (all-traces): verified (28 steps)
+  secrecy_gateway (all-traces): verified (12 steps)
+  auth_gateway_to_device (all-traces): verified (65 steps)
+  auth_device_to_gateway (all-traces): verified (14 steps)
+
+==============================================================================
+### tier.spthy
+summary of summaries:
+
+analyzed: tier.spthy
+
+  processing time: 0.31s
+  
+  executable (exists-trace): verified (6 steps)
+  tier_authentication (all-traces): verified (6 steps)
+
+==============================================================================
+### tier.spthy -D=NOBIND
+summary of summaries:
+
+analyzed: tier.spthy
+
+  processing time: 0.31s
+  
+  executable (exists-trace): verified (5 steps)
+  tier_authentication (all-traces): falsified - found trace (5 steps)
+
+==============================================================================
+### chain.spthy
+summary of summaries:
+
+analyzed: chain.spthy
+
+  processing time: 9.07s
+  
+  executable (exists-trace): verified (13 steps)
+  forward_secrecy_device (all-traces): verified (61 steps)
+  forward_secrecy_gateway (all-traces): verified (122 steps)
+  device_authentication (all-traces): verified (84 steps)
+  no_replay (all-traces): verified (52 steps)
+  gateway_authentication (all-traces): verified (32 steps)
+
+==============================================================================

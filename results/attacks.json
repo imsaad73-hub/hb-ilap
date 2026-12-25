@@ -1,0 +1,105 @@
+{
+ "heal_max": 55,
+ "heal_mean": 23.256666666666668,
+ "heal_n": 300,
+ "rows": [
+  {
+   "attack": "Replay of a resumption request",
+   "defence": "Single-use chain index",
+   "n": 1000,
+   "success": 0,
+   "ablated": 1000
+  },
+  {
+   "attack": "Replay of a full handshake",
+   "defence": "Fresh gateway KEM secrets",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  },
+  {
+   "attack": "Device impersonation without its key",
+   "defence": "Device KEM secret",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  },
+  {
+   "attack": "Rogue gateway",
+   "defence": "Gateway KEM secret",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  },
+  {
+   "attack": "Ephemeral-key substitution",
+   "defence": "Transcript in key schedule",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  },
+  {
+   "attack": "Random bit flip in a request",
+   "defence": "MAC over full message",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  },
+  {
+   "attack": "Tier downgrade with a leaked weak key",
+   "defence": "Tier read from the ledger record",
+   "n": 1000,
+   "success": 0,
+   "ablated": 1000
+  },
+  {
+   "attack": "Recover a past session key from stolen state",
+   "defence": "Chain evolution with erasure",
+   "n": 1000,
+   "success": 0,
+   "ablated": 1000
+  },
+  {
+   "attack": "Reputation poisoning by a keyless attacker",
+   "defence": "Only authenticated events count",
+   "n": 1000,
+   "success": 0,
+   "ablated": 1000
+  },
+  {
+   "attack": "Access after revocation",
+   "defence": "Status read from the ledger record",
+   "n": 1000,
+   "success": 0,
+   "ablated": 1000
+  },
+  {
+   "attack": "Lock-out by dropping 1,000 messages",
+   "defence": "Idempotent retransmission",
+   "n": 200,
+   "success": 0,
+   "ablated": 200
+  },
+  {
+   "attack": "Gateway equivocation, 1 of 4 validators Byzantine",
+   "defence": "Fixed quorum 2f + 1",
+   "n": 300,
+   "success": 0,
+   "ablated": 300
+  },
+  {
+   "attack": "Forged audit record",
+   "defence": "Merkle inclusion proof",
+   "n": 1000,
+   "success": 0,
+   "ablated": null
+  }
+ ],
+ "abandoned": {
+  "1": 200,
+  "8": 200,
+  "31": 200,
+  "32": 0,
+  "33": 0
+ }
+}

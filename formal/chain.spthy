@@ -1,0 +1,42 @@
+theory HBILAP_Chain
+begin
+/* Resumption: three consecutive positions of the one-way chain, with loss (gateway catch-up).
+   Corruption reveals the CURRENT chain key; erased keys are gone. */
+functions: nx/1, out/1, mac/2, kdf/2
+rule Init: [Fr(~ck)] --[Init($D)]-> [D($D,$G,'0',~ck), G($G,$D,'0',~ck)]
+rule D1_0: [D(D,G,'0',ck), Fr(~n)] --[RunD(D,G,'0',~n)]->
+  [D(D,G,'1',nx(ck)), W(D,G,'0',out(ck),~n), Out(<D,'0',~n,mac(<'d',out(ck)>,<D,G,'0',~n>)>)]
+rule G_0: let k=kdf(<'sk',out(ck)>,<D,G,'0',n,~m>) in
+  [In(<D,'0',n,mac(<'d',out(ck)>,<D,G,'0',n>)>), G(G,D,'0',ck), Fr(~m)]
+  --[AccG(G,D,'0',n,k), RunG(G,D,k)]-> [G(G,D,'1',nx(ck)), Out(<~m,mac(<'g',out(ck)>,<D,G,'0',n,~m>)>)]
+rule Skip_0: [G(G,D,'0',ck)] --> [G(G,D,'1',nx(ck))]
+rule D1_1: [D(D,G,'1',ck), Fr(~n)] --[RunD(D,G,'1',~n)]->
+  [D(D,G,'2',nx(ck)), W(D,G,'1',out(ck),~n), Out(<D,'1',~n,mac(<'d',out(ck)>,<D,G,'1',~n>)>)]
+rule G_1: let k=kdf(<'sk',out(ck)>,<D,G,'1',n,~m>) in
+  [In(<D,'1',n,mac(<'d',out(ck)>,<D,G,'1',n>)>), G(G,D,'1',ck), Fr(~m)]
+  --[AccG(G,D,'1',n,k), RunG(G,D,k)]-> [G(G,D,'2',nx(ck)), Out(<~m,mac(<'g',out(ck)>,<D,G,'1',n,~m>)>)]
+rule Skip_1: [G(G,D,'1',ck)] --> [G(G,D,'2',nx(ck))]
+rule D1_2: [D(D,G,'2',ck), Fr(~n)] --[RunD(D,G,'2',~n)]->
+  [D(D,G,'3',nx(ck)), W(D,G,'2',out(ck),~n), Out(<D,'2',~n,mac(<'d',out(ck)>,<D,G,'2',~n>)>)]
+rule G_2: let k=kdf(<'sk',out(ck)>,<D,G,'2',n,~m>) in
+  [In(<D,'2',n,mac(<'d',out(ck)>,<D,G,'2',n>)>), G(G,D,'2',ck), Fr(~m)]
+  --[AccG(G,D,'2',n,k), RunG(G,D,k)]-> [G(G,D,'3',nx(ck)), Out(<~m,mac(<'g',out(ck)>,<D,G,'2',n,~m>)>)]
+rule Skip_2: [G(G,D,'2',ck)] --> [G(G,D,'3',nx(ck))]
+rule CorD_0: [D(D,G,'0',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorG_0: [G(G,D,'0',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorD_1: [D(D,G,'1',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorG_1: [G(G,D,'1',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorD_2: [D(D,G,'2',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorG_2: [G(G,D,'2',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorD_3: [D(D,G,'3',ck)] --[Cor(D)]-> [Out(ck)]
+rule CorG_3: [G(G,D,'3',ck)] --[Cor(D)]-> [Out(ck)]
+rule D2: [In(<m,mac(<'g',o>,<D,G,j,n,m>)>), W(D,G,j,o,n)] --[AccD(D,G,kdf(<'sk',o>,<D,G,j,n,m>))]-> []
+/* one chain per device identity */
+restriction one_init: "All D #i #j. Init(D)@i & Init(D)@j ==> #i=#j"
+lemma executable: exists-trace "Ex D G k n #i #j. AccD(D,G,k)@i & AccG(G,D,'2',n,k)@j & not(Ex X #r. Cor(X)@r)"
+lemma forward_secrecy_device: "All D G k #i #j. AccD(D,G,k)@i & K(k)@j ==> Ex #r. Cor(D)@r & r<i"
+lemma forward_secrecy_gateway: "All D G j n k #i #q. AccG(G,D,j,n,k)@i & K(k)@q ==> Ex #r. Cor(D)@r & r<i"
+lemma device_authentication: "All D G j n k #i. AccG(G,D,j,n,k)@i ==> (Ex #r. RunD(D,G,j,n)@r & r<i) | (Ex #r. Cor(D)@r & r<i)"
+lemma no_replay: "All D G j n n2 k k2 #i #q. AccG(G,D,j,n,k)@i & AccG(G,D,j,n2,k2)@q ==> #i=#q"
+lemma gateway_authentication: "All D G k #i. AccD(D,G,k)@i ==> (Ex #r. RunG(G,D,k)@r & r<i) | (Ex #r. Cor(D)@r & r<i)"
+end

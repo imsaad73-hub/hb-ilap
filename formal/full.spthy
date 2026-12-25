@@ -1,0 +1,34 @@
+theory HBILAP_Full
+begin
+/* Tier B handshake: three KEM secrets (ephemeral, gateway static, device static).
+   A KEM ciphertext is modelled as public-key encryption of a fresh secret. */
+builtins: asymmetric-encryption
+functions: kdf/2, mac/2
+rule RegG: [Fr(~skG)] --> [!SkG($G,~skG), !PkG($G,pk(~skG)), Out(pk(~skG))]
+rule RegD: [Fr(~skD)] --> [!SkD($D,~skD), !Rec($D,'B',pk(~skD)), Out(pk(~skD))]
+rule RevG: [!SkG(G,k)] --[RevG(G)]-> [Out(k)]
+rule RevD: [!SkD(D,k)] --[RevD(D)]-> [Out(k)]
+rule D1: [Fr(~e), Fr(~sG), !SkD(D,skD), !Rec(D,t,pk(skD)), !PkG(G,pkG)]
+  --> [Out(<D,t,pk(~e),aenc(~sG,pkG)>), StD(D,G,t,skD,~e,~sG,aenc(~sG,pkG))]
+rule G2:
+  let cE=aenc(~sE,epk) cD=aenc(~sD,pkD) cG=aenc(sG,pk(skG))
+      th=<D,G,t,epk,cG,cE,cD> prk=kdf(<~sE,sG,~sD>,th) tG=mac(kdf(prk,'kG'),th) in
+  [In(<D,t,epk,cG>), !Rec(D,t,pkD), !SkG(G,skG), Fr(~sE), Fr(~sD)]
+  --[RunG(G,D,t,kdf(prk,'sk'))]-> [Out(<cE,cD,tG>), StG(G,D,t,prk,th,tG)]
+rule D3:
+  let cE=aenc(sE,pk(~e)) cD=aenc(sD,pk(skD)) th=<D,G,t,pk(~e),cG,cE,cD>
+      prk=kdf(<sE,~sG,sD>,th) tG=mac(kdf(prk,'kG'),th) k=kdf(prk,'sk') in
+  [In(<cE,cD,tG>), StD(D,G,t,skD,~e,~sG,cG)]
+  --[AccD(D,G,t,k), RunD(D,G,t,k)]-> [Out(mac(kdf(prk,'kD'),<th,tG>))]
+rule G4: [In(mac(kdf(prk,'kD'),<th,tG>)), StG(G,D,t,prk,th,tG)] --[AccG(G,D,t,kdf(prk,'sk'))]-> []
+
+lemma executable: exists-trace
+  "Ex D G t k #i #j. AccD(D,G,t,k)@i & AccG(G,D,t,k)@j & not(Ex X #r. RevG(X)@r) & not(Ex X #r. RevD(X)@r)"
+/* forward secrecy and key-compromise impersonation: only the PEER's key, revealed BEFORE acceptance, helps */
+lemma secrecy_device: "All D G t k #i #j. AccD(D,G,t,k)@i & K(k)@j ==> Ex #r. RevG(G)@r & r<i"
+lemma secrecy_gateway: "All D G t k #i #j. AccG(G,D,t,k)@i & K(k)@j ==> Ex #r. RevD(D)@r & r<i"
+lemma auth_gateway_to_device: "All D G t k #i. AccD(D,G,t,k)@i ==>
+  (Ex #j. RunG(G,D,t,k)@j & j<i & not(Ex D2 G2 t2 #i2. AccD(D2,G2,t2,k)@i2 & not(#i2=#i))) | (Ex #r. RevG(G)@r & r<i)"
+lemma auth_device_to_gateway: "All D G t k #i. AccG(G,D,t,k)@i ==>
+  (Ex #j. RunD(D,G,t,k)@j & j<i & not(Ex D2 G2 t2 #i2. AccG(G2,D2,t2,k)@i2 & not(#i2=#i))) | (Ex #r. RevD(D)@r & r<i)"
+end

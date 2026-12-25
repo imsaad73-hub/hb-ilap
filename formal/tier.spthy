@@ -1,0 +1,16 @@
+theory HBILAP_Tier
+begin
+/* Every device holds a key for its own tier 'C' and one for a weaker mode 'A'. The adversary has
+   broken the weak mode. With -D=NOBIND the gateway believes the tier claimed in the message. */
+functions: mac/2
+rule Setup: [Fr(~kA), Fr(~kC)] --[Registered($D,'C')]->
+  [!Rec($D,'C'), !Key($D,'A',~kA), !Key($D,'C',~kC), Out(~kA)]
+rule Dev: [!Rec(D,t), !Key(D,t,k), Fr(~n)] --[Run(D,t,~n)]-> [Out(<D,t,~n,mac(k,<D,t,~n>)>)]
+#ifdef NOBIND
+rule Gw: [In(<D,t,n,mac(k,<D,t,n>)>), !Key(D,t,k)] --[Accept(D,t,n)]-> []
+#else
+rule Gw: [In(<D,t,n,mac(k,<D,t,n>)>), !Rec(D,t), !Key(D,t,k)] --[Accept(D,t,n)]-> []
+#endif
+lemma executable: exists-trace "Ex D t n #i. Accept(D,t,n)@i"
+lemma tier_authentication: "All D t n #i. Accept(D,t,n)@i ==> Ex #j. Run(D,t,n)@j & j<i"
+end
