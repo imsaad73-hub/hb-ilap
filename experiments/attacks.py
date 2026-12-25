@@ -16,7 +16,7 @@ def world(t=B,**f):
     return g,d
 def replay(**f):
     g,d=world(A,**f); m=d.res_1(g.flags); k1=g.res(m)[1]; return g.res(m)[1] is not None
-rec('Replay of a resumption request','Single-use chain index',lambda:replay(),lambda:replay(index_check=False,evolve=False))
+rec('Replay of a resumption request','Single-use chain index',lambda:replay(),lambda:replay(index_check=False))
 def replay_full():
     g,d=world(); m1=d.full_1(); m2=g.full_2(m1); m3=d.full_3(m2); g.full_4(d.id,m3,m1); g.full_2(m1); g.full_4(d.id,m3,m1); return True
 rec('Replay of a full handshake','Fresh gateway KEM secrets',replay_full)
@@ -46,7 +46,7 @@ def fs(**f):
         if c.expand(chain_out(st),b'sk',th)==k: return True
         st=chain_next(st)
     return False
-rec('Recover a past session key from stolen state','Chain evolution with erasure',lambda:fs(),lambda:fs(evolve=False,index_check=False))
+rec('Recover a past session key from stolen state','Chain evolution with erasure',lambda:fs(),lambda:fs(evolve=False))
 def poison(**f):
     g,d=world(B,**f)
     for _ in range(20):
@@ -54,9 +54,21 @@ def poison(**f):
         except Reject: pass
     return g.peers[d.id].suspended
 rec('Reputation poisoning by a keyless attacker','Only authenticated events count',lambda:poison(),lambda:poison(auth_rep=False))
-def revoked(**f):
-    g,d=world(B,**f); r=d.rec; g.view[d.id]=Record(r.id,r.tier,r.pk,r.home,r.rev+1,'revoked') if g.flags.check_status else r; g.res(d.res_1()); return True
-rec('Access after revocation','Status read from the ledger record',lambda:revoked(),lambda:revoked(check_status=False))
+def revoked(status=True,fresh=True):
+    g,d=world(B,check_status=status); r=d.rec
+    if fresh: g.view[d.id]=Record(r.id,r.tier,r.pk,r.home,r.rev+1,'revoked')   # certified revocation reaches the gateway
+    g.res(d.res_1()); return True
+rec('Access after revocation','Status check and record in context',lambda:revoked(),lambda:revoked(False,False))
+rev1=sum(ok(lambda:revoked(False,True)) for _ in range(N)); print('revoked, status check alone removed',rev1)
+def rogue(limit):   # thief of the chain key poses as the gateway; success = device accepts more than r_max sessions
+    g,d=world(B); fake=Gateway(g.id); fake.rec=g.rec; fake.register(d.rec); q=fake.peers[d.id]; q.ck=d.ck; q.i=d.j; n=0
+    try:
+        for _ in range(100):
+            q.left=10**6; m2,k=fake.res(d.res_1(Flags(device_limit=limit))); assert d.res_2(m2)==k; n+=1
+    except Reject: pass
+    rogue.n=n; return n>64
+rec('Rogue gateway with a stolen chain key, over 64 sessions','Device-side limit R_max',lambda:rogue(True),lambda:rogue(False),n=200)
+rogue(True); rn=rogue.n; print('sessions a device grants a thief-gateway',rn)
 def desync(k):      # adversary drops k replies (half) and k requests; device retransmits the same bytes
     g,d=world(A); m=d.res_1()
     for i in range(k):
@@ -90,4 +102,4 @@ for _ in range(300):
     while ok(lambda:(g.res(e.res_1()),True)[1]): k+=1
     assert k==left; run_full(d,g); heal.append(k); assert not ok(lambda:(g.res(e.res_1()),True)[1])
 print('stolen chain usable for: max',max(heal),'mean',sum(heal)/300)
-json.dump(dict(heal_max=max(heal),heal_mean=sum(heal)/300,heal_n=300,rows=R,abandoned=ab),open('results/attacks.json','w'),indent=1)
+json.dump(dict(rogue_sessions=rn,revoked_status_only=rev1,heal_max=max(heal),heal_mean=sum(heal)/300,heal_n=300,rows=R,abandoned=ab),open('results/attacks.json','w'),indent=1)

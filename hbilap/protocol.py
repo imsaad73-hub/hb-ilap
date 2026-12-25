@@ -27,11 +27,12 @@ class Flags:            # defences that the ablation study switches off one at a
     evolve: bool = True         # one-way chain evolution with erasure
     auth_rep: bool = True       # only authenticated events change reputation
     check_status: bool = True   # revocation status read from the ledger view
+    device_limit: bool = True   # device itself refuses chain positions beyond r_max
 
 class Device:
-    def __init__(s, id, tier, gw_rec, sk=None, pk=b"", ck=None, home=b""):
+    def __init__(s, id, tier, gw_rec, sk=None, pk=b"", ck=None, home=b"", r_max=64):
         s.id, s.tier, s.sk, s.ck, s.j = id, tier, sk, ck, 0
-        s.rec = Record(id, tier, pk, home); s.gw = gw_rec; s.sessions = []
+        s.rec = Record(id, tier, pk, home); s.gw = gw_rec; s.sessions = []; s.r_max = r_max
     # ---- full handshake
     def full_1(s):
         s.esk, epk = c.kem_keygen(); s.ssG, ctG = c.kem_encaps(s.gw.pk)
@@ -52,6 +53,8 @@ class Device:
         s.esk = s.ssG = s.xsk = None; s.sessions.append(s.sk_sess); return out
     # ---- resumption (the only mode for tier A)
     def res_1(s, flags=Flags()):
+        # without this limit a thief of the chain key could pose as the gateway for ever
+        if s.tier != A and flags.device_limit and s.j >= s.r_max: raise Reject("full handshake required")
         out = chain_out(s.ck); s.jj = s.j
         if flags.evolve: s.ck = chain_next(s.ck)       # erase before sending
         s.j += 1

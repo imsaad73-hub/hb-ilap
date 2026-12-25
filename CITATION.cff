@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying manuscript."
+title: "HB-ILAP: reference implementation and experiments"
+type: software
+authors:
+  - {family-names: Al-Rousan, given-names: Thamer}
+  - {family-names: Almourish, given-names: Mohammed Hashem}
+  - {family-names: Alhejoj, given-names: Ali N.}
+  - {family-names: Darwish, given-names: Ibrahim M.}
+  - {family-names: Mamdouh, given-names: Loay}
+repository-code: "https://github.com/imsaad73-hub/hb-ilap"

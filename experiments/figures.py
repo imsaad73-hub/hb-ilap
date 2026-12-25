@@ -60,12 +60,12 @@ ax.set_ylim(-3,29); ax.set_xlim(0,41); ax.set_xlabel('Honest authentications bef
 ax=axs[1]; q=[r for r in rep['quorum']]; xs=range(len(q)); ax.plot(xs,[100*r['majority'] for r in q],color=RD,marker='s',ms=4,lw=1.4); ax.plot(xs,[100*r['unanimous'] for r in q],color=OR,marker='^',ms=4,ls='--',lw=1.4); ax.plot(xs,[0]*len(q),color=BL,marker='o',ms=4,lw=1.6)
 ax.set_xticks(xs,[r['N'] for r in q],fontsize=7.5); ax.set_ylim(-3,29); ax.set_xlabel('Validators, N (f = ⌊(N − 1)/3⌋ Byzantine)'); letter(ax,'b'); f.subplots_adjust(wspace=.22); save(f,'fig5')
 # ---------- Fig 6 system latency and ledger
-S=sim['scale']; order=['Signed PQ, per-event commit','Signed PQ, batched','ECDSA, per-event commit','HB-ILAP, per-event commit','HB-ILAP, no resumption','HB-ILAP']; c=[OR,OR,GR,LB,LB,BL]; h=['///','///','...','','','']
-f,axs=plt.subplots(1,3,figsize=(7,2.9),sharey=True)
+S=sim['scale']; order=['Signed PQ, per-event commit','Signed PQ, batched','Signed PQ, PSK-KEM, batched','ECDSA, per-event commit','HB-ILAP, per-event commit','HB-ILAP, no resumption','HB-ILAP']; c=[OR,OR,OR,GR,LB,LB,BL]; h=['///','///','///','...','','','']
+f,axs=plt.subplots(1,3,figsize=(7,3.3),sharey=True)
 for ax,m,l,fm,L in zip(axs,('p95','wire','ledger'),('95th-percentile latency (ms)','Handshake bytes','Ledger bytes'),('{:.0f}','{:,.0f}','{:,.0f}'),'abc'):
-    v=[S[k]['10000'][m] for k in order]; ax.barh(range(6),v,color=c,hatch=h,edgecolor='white',height=.66)
+    v=[S[k]['10000'][m] for k in order]; ax.barh(range(7),v,color=c,hatch=h,edgecolor='white',height=.66)
     for i,z in enumerate(v): ax.text(z+max(v)*.02,i,fm.format(z),va='center',fontsize=8)
-    ax.set_xlim(0,max(v)*1.27); ax.set_xlabel(l); letter(ax,L,-.04); ax.set_yticks(range(6),[o.replace(', ',',\n') for o in order]); ax.tick_params(axis='y',length=0)
+    ax.set_xlim(0,max(v)*1.27); ax.set_xlabel(l); letter(ax,L,-.04); ax.set_yticks(range(7),[o.replace(', ',',\n',1) for o in order]); ax.tick_params(axis='y',length=0)
 axs[0].invert_yaxis(); f.subplots_adjust(wspace=.1); save(f,'fig6')
 # ---------- Fig 7 ledger cost vs load and batch size
 f,axs=plt.subplots(1,2,figsize=(7,2.9)); D=[100,500,1000,2500,5000,10000]

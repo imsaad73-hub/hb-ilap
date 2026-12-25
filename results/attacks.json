@@ -1,6 +1,8 @@
 {
- "heal_max": 55,
- "heal_mean": 23.256666666666668,
+ "rogue_sessions": 64,
+ "revoked_status_only": 0,
+ "heal_max": 57,
+ "heal_mean": 23.516666666666666,
  "heal_n": 300,
  "rows": [
   {
@@ -68,10 +70,17 @@
   },
   {
    "attack": "Access after revocation",
-   "defence": "Status read from the ledger record",
+   "defence": "Status check and record in context",
    "n": 1000,
    "success": 0,
    "ablated": 1000
+  },
+  {
+   "attack": "Rogue gateway with a stolen chain key, over 64 sessions",
+   "defence": "Device-side limit R_max",
+   "n": 200,
+   "success": 0,
+   "ablated": 200
   },
   {
    "attack": "Lock-out by dropping 1,000 messages",

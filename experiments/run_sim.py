@@ -2,12 +2,12 @@ import subprocess,json,sys; from concurrent.futures import ThreadPoolExecutor as
 b=json.load(open('results/bench.json')); d=json.load(open('results/device.json'))['rows']; ms=lambda x:x/1000
 pr={k:ms(v['median']) for k,v in b['prim'].items()}; g=lambda k:ms(b['proto'][k]['gateway']['mean'])
 # ML-DSA signing time varies through rejection sampling: use a mean estimated from the protocol runs
-gs=max(pr['ML-DSA-65 Sign'],g('ML-KEM + ML-DSA')-pr['ML-DSA-65 Verify']-pr['ML-KEM-768 Encaps']); gv=pr['ML-DSA-65 Verify']; r=d['HB-ILAP resumption']; F=d['HB-ILAP full, tier B']; S=d['ML-KEM + ML-DSA']; Ec=d['ECDHE-ECDSA']
-base=dict(n=4,T=10000,dur=60000,delta=1000,B=256,R=64,rdev=r['cpu_ms'],rair=r['air_ms'],rgw=g('HB-ILAP resumption'),gs=gs,gv=gv,sig=3309)
+gs=max(pr['ML-DSA-65 Sign'],g('ML-KEM + ML-DSA')-pr['ML-DSA-65 Verify']-pr['ML-KEM-768 Encaps']); gv=pr['ML-DSA-65 Verify']; r=d['HB-ILAP resumption']; F=d['HB-ILAP full, tier B']; S=d['ML-KEM + ML-DSA']; Ec=d['ECDHE-ECDSA']; K=d['PSK + ephemeral ML-KEM resumption']
+base=dict(n=4,T=10000,dur=60000,delta=1000,B=256,R=64,rdev=r['cpu_ms'],rair=r['air_ms'],rgw=g('HB-ILAP resumption'),rbytes=r['bytes'],gs=gs,gv=gv,sig=3309)
 ours=dict(fdev=F['cpu_ms'],fair=F['air_ms'],fgw=g('HB-ILAP full, tier B'),fbytes=F['bytes']); sig=dict(fdev=S['cpu_ms'],fair=S['air_ms'],fgw=g('ML-KEM + ML-DSA'),fbytes=S['bytes'])
 ec=dict(fdev=Ec['cpu_ms'],fair=Ec['air_ms'],fgw=g('ECDHE-ECDSA'),fbytes=Ec['bytes'],gs=pr['ECDSA P-256 Sign'],gv=pr['ECDSA P-256 Verify'],sig=64)
 C={'HB-ILAP':{**ours,'inline':0,'res':1},'HB-ILAP, no resumption':{**ours,'inline':0,'res':0},'HB-ILAP, per-event commit':{**ours,'inline':1,'res':1},
- 'Signed PQ, batched':{**sig,'inline':0,'res':0},'Signed PQ, per-event commit':{**sig,'inline':1,'res':0},'ECDSA, per-event commit':{**ec,'inline':1,'res':0}}
+ 'Signed PQ, batched':{**sig,'inline':0,'res':0},'Signed PQ, PSK-KEM, batched':{**sig,'inline':0,'res':1,'rdev':K['cpu_ms'],'rair':K['air_ms'],'rbytes':K['bytes'],'rgw':g('HB-ILAP resumption')+pr['ML-KEM-768 Encaps']},'Signed PQ, per-event commit':{**sig,'inline':1,'res':0},'ECDSA, per-event commit':{**ec,'inline':1,'res':0}}
 def run(p): return json.loads(subprocess.run(['experiments/sim']+[f'{k}={v}' for k,v in p.items()],capture_output=True,text=True,check=True).stdout)
 def agg(p,seeds=10):
     with TP(2) as e: x=list(e.map(lambda s:run({**p,'seed':s}),range(1,seeds+1)))

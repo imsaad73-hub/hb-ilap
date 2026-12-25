@@ -22,7 +22,7 @@ int main(int a,char**v){ map<string,double> P; for(int i=1;i<a;i++){string s=v[i
  auto net=[&]{return U(5,15);};
  function<void(int)> start=[&](int d){ if(now>=E) return; double t0=now; int g=d%NG; arr++; bool rs= res&&(tier[d]==0||left[d]>0);
    auto fini=[&,t0]{ if(t0>=W&&t0<E){lat.push_back(now-t0);done++;} };
-   if(rs){ if(tier[d]) left[d]--; if(t0>=W) wire+=118;
+   if(rs){ if(tier[d]) left[d]--; if(t0>=W) wire+=P["rbytes"];
      at(now+P["rdev"]+P["rair"]+net(),[&,g,fini]{G[g].go(P["rgw"],[&,g,fini]{ if(inl) cert(g,[&,fini]{at(now+net(),fini);}); else {log(g); at(now+net(),fini);} });}); if(inl&&t0>=W) bytes+=96+P["sig"]+q*(P["sig"]+2)/256.; }
    else { left[d]=R; if(t0>=W) wire+=P["fbytes"]; double h=P["fdev"]/2,ai=P["fair"]/3;
      at(now+h+ai+net(),[&,g,fini,h,ai,t0]{G[g].go(P["fgw"]/2,[&,g,fini,h,ai,t0]{at(now+net()+ai+h,[&,g,fini,ai,t0]{

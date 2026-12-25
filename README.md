@@ -19,3 +19,10 @@ Tamarin 1.10.0 was run with Maude 3.2, which Tamarin does not list as a supporte
 unification self-tests passed. Please repeat the proofs with a listed version (for example 3.4) before publication.
 
 This is research code. It has not been hardened against side channels and must not be deployed.
+
+## Changes in v1.1.0
+
+- The device now refuses to resume beyond `r_max` chain positions. In earlier versions only the gateway enforced a
+  limit, so a thief of the chain key could pose as the gateway for an unlimited number of sessions.
+- Ablations now remove one defence at a time, and the revocation test uses a revoked record.
+- The simulator has an additional baseline: batched, signed post-quantum authentication with PSK-KEM resumption.
